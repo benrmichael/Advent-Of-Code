@@ -25,7 +25,8 @@ For more information on advent of code see [the official website](https://advent
 ## Participation
 These are the years I have particiapted in Advent of Code, with a link to the folder containing my solutions for the puzzles I solved or attempted to solve:
 
-| Year | Language | Stars ⭐ |
-|----------|----------|----------|
-| [2024](https://github.com/benrmichael/Advent-Of-Code/tree/main/aoc2024) | Python 🐍 | 40/50 |
-| [2025](https://github.com/benrmichael/Advent-Of-Code/tree/main/aoc2025) | Java ☕ | 21/24 |
+| Year                                                                        | Language | Stars ⭐ |
+|-----------------------------------------------------------------------------|----------|---------|
+| [2024](https://github.com/benrmichael/Advent-Of-Code/tree/main/aoc2024)     | Python 🐍 | 40/50   |
+| [2025](https://github.com/benrmichael/Advent-Of-Code/tree/main/aoc/aoc2025) | Java ☕ | 21/24   |
+| [2025](https://github.com/benrmichael/Advent-Of-Code/tree/main/aoc/aoc2026) | Java ☕ | tbd     |
