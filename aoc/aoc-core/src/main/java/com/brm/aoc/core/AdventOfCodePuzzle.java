@@ -81,6 +81,18 @@ public abstract class AdventOfCodePuzzle {
     }
 
     /**
+     * Reads the input as a single string.
+     *
+     * @return the input as a string.
+     */
+    protected String readInputAsString() {
+        return readInput()
+                .filter(Objects::nonNull)
+                .filter(Predicate.not(String::isEmpty))
+                .reduce("", String::concat);
+    }
+
+    /**
      * Read the input file for this day and return it as a
      * stream of the lines contained.
      *

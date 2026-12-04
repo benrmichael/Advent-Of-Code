@@ -20,22 +20,52 @@ package com.brm.aoc2026;
 
 import com.brm.aoc.core.AdventOfCodePuzzle;
 
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
+
 /**
- * Day 1: Secret Entrance
+ * Day 1: Dusty Shed
  *
  * @author benjaminmichael
  * @since 12-3-26
  */
 public class Day01 extends AdventOfCodePuzzle {
 
+    private final Map<Long, Integer> counts = new HashMap<>();
+
+    /**
+     * Constructs the initial day, and accumulates the puzzle input for
+     * the first pass.
+     */
+    public Day01() {
+        readInput(Long::parseLong).forEach(id ->
+                counts.merge(id, 1, Integer::sum));
+    }
+
     @Override
     public long solvePartOne() {
-        return -1L;
+        return product(Map.Entry.<Long, Integer>comparingByValue().reversed());
     }
 
     @Override
     public long solvePartTwo() {
-        return -1L;
+        return product(Map.Entry.comparingByValue());
+    }
+
+    /**
+     * Calculates the product of the top 3 items in the count map using the
+     * given comparator to order them.
+     *
+     * @param order how to order the things.
+     * @return the product of the first three items after sorting.
+     */
+    private long product(Comparator<Map.Entry<Long, Integer>> order) {
+        return counts.entrySet().stream()
+                .sorted(order.thenComparing(Map.Entry.comparingByKey()))
+                .limit(3)
+                .mapToLong(Map.Entry::getKey)
+                .reduce(1L, (a, b) -> a * b);
     }
 
     /** Solve day one */
