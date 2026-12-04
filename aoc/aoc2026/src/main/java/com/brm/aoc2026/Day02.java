@@ -58,6 +58,9 @@ public class Day02 extends AdventOfCodePuzzle {
             minIdx = Math.min(minIdx, WAYPOINTS.indexOf(c));
         }
 
+        // If every instruction is an 'r', then we move a full lap every
+        // time. Otherwise, we lose at most one full lap, but gain back the
+        // distance travelled to the closest waypoint.
         return (minIdx == Integer.MAX_VALUE)
                 ? 6 * n
                 : 6 * (n - 1) + minIdx;
