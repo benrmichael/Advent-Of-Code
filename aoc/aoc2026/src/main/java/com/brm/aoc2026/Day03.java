@@ -16,13 +16,14 @@
 package com.brm.aoc2026;
 
 import com.brm.aoc.core.AdventOfCodePuzzle;
+import com.brm.aoc.core.Point2D;
+import com.brm.aoc.core.Square;
 
-import java.awt.Point;
-import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 /**
  * Day 3: Foggy Forest
@@ -33,7 +34,6 @@ import java.util.stream.Collectors;
 public class Day03 extends AdventOfCodePuzzle {
 
     private static final char TREE = '#';
-    private static final char GROUND = '.';
 
     private final char[][] map;
 
@@ -49,23 +49,27 @@ public class Day03 extends AdventOfCodePuzzle {
     public long solvePartOne() {
         int squares = 0;
         Set<Integer> treesOnRow = new HashSet<>(map[0].length);
-        for (int i = 0; i < map.length; i++) {
-            for (int j = 0; j < map[i].length; j++) {
-                if (map[i][j] != TREE) continue;
+        for (int r = 0; r < map.length; r++) {
+            treesOnRow.clear();
+            for (int c = 0; c < map[r].length; c++) {
+                if (map[r][c] != TREE) {
+                    continue;
+                }
 
-                for (Integer treeIndex : treesOnRow) {
-                    int distance = j - treeIndex;
-                    if (i + distance >= map.length) continue;
-                    char[] r = map[i + distance];
-                    if (r[j] == TREE && r[treeIndex] == TREE) {
+                for (Integer treeCol : treesOnRow) {
+                    int side = c - treeCol;
+                    int bottomRow = r + side;
+                    if (bottomRow >= map.length) {
+                        continue;
+                    }
+
+                    if (map[bottomRow][c] == TREE && map[bottomRow][treeCol] == TREE) {
                         squares++;
                     }
                 }
 
-                treesOnRow.add(j);
+                treesOnRow.add(c);
             }
-
-            treesOnRow.clear();
         }
 
         return squares;
@@ -73,37 +77,27 @@ public class Day03 extends AdventOfCodePuzzle {
 
     @Override
     public long solvePartTwo() {
-        int squares = 0;
-        Set<String> seen = new HashSet<>();
-        Set<Point> trees = new HashSet<>(map.length * map[0].length);
-        for (int i = 0; i < map.length; i++) {
-            for (int j = 0; j < map[i].length; j++) {
-                if (map[i][j] != TREE) continue;
-
-                Point curr = new Point(j, i);
-                for (Point tree : trees) {
-                    if (tree.x < curr.x) continue;
-
-                    int edge = Math.abs(curr.x - tree.x);
-                    int skew = Math.abs(curr.y - tree.y);
-
-                    Point p1 = translate(curr, skew, edge);
-                    Point p2 = translate(tree, skew, edge);
-
-                    if (!p1.equals(tree)
-                            && !p2.equals(curr)
-                            && isTreeOnMap(map, p1)
-                            && isTreeOnMap(map, p2)
-                    ) {
-                        String hash = hash(Set.of(tree, curr, p1, p2));
-                        if (!seen.contains(hash)) {
-                            squares++;
-                            seen.add(hash);
-                        }
-                    }
+        List<Point2D> trees = new ArrayList<>();
+        for (int r = 0; r < map.length; r++) {
+            for (int c = 0; c < map[r].length; c++) {
+                Point2D p = new Point2D(r, c);
+                if (p.isTile(map, TREE)) {
+                    trees.add(p);
                 }
+            }
+        }
 
-                trees.add(curr);
+        long squares = 0L;
+        Set<Square> seen = new HashSet<>();
+        for (int i = 0; i < trees.size(); i++) {
+            Point2D a = trees.get(i);
+            for (int j = i + 1; j < trees.size(); j++) {
+                Point2D b = trees.get(j);
+                int dx = b.x() - a.x();
+                int dy = b.y() - a.y();
+
+                squares += checkSquareFromPerpendicular(a, b, -dy, dx, seen);
+                squares += checkSquareFromPerpendicular(a, b, dy, -dx, seen);
             }
         }
 
@@ -111,48 +105,27 @@ public class Day03 extends AdventOfCodePuzzle {
     }
 
     /**
-     * Returns a new point that is the provided point translated by the
-     * given x/y offsets. <b>The input point {@code p} is unchanged</b>.
+     * Checks if a square formed perpendicular from the given rotation
+     * points {@code a} and {@code b} creates a valid square.
      *
-     * @param p the point to translate.
-     * @param dx the x offset.
-     * @param dy the y offset.
-     * @return the translated point.
+     * @param a the first point.
+     * @param b the second point.
+     * @param px the x offset.
+     * @param py the y offset.
+     * @param seen the squares seen so far.
+     * @return {@code 1} if a new square was formed, or {@code 0} if no
+     * square could be formed, or it already existed.
      */
-    private static Point translate(Point p, int dx, int dy) {
-        Point pp = new Point(p);
-        pp.translate(dx, dy);
-        return pp;
-    }
+    private int checkSquareFromPerpendicular(Point2D a, Point2D b, int px, int py, Set<Square> seen) {
+        Point2D c = b.transform(px, py);
+        Point2D d = a.transform(px, py);
 
-    /**
-     * Checks if the given point {@code p} is on the provided map and is
-     * a tree. This ensures that the (x,y) coordinates of the point are
-     * within the bounds of the map.
-     *
-     * @param map the map to check against.
-     * @param p   the point to check.
-     * @return {@code true} if the point is on the map and is a tree.
-     */
-    private static boolean isTreeOnMap(char[][] map, Point p) {
-        return p.y >= 0
-                && p.y < map.length
-                && p.x >= 0
-                && p.x < map[p.y].length
-                && map[p.y][p.x] == TREE;
-    }
+        if (!c.isTile(map, TREE) || !d.isTile(map, TREE)) {
+            return 0;
+        }
 
-    /**
-     * Creates a unique hash for the given points.
-     *
-     * @param points the points to hash.
-     * @return unique hash of the points.
-     */
-    private static String hash(Set<Point> points) {
-        return points.stream()
-                .sorted(Comparator.comparingDouble(Point::getX).thenComparingDouble(Point::getY))
-                .map(p -> p.x + ":" + p.y)
-                .collect(Collectors.joining("-"));
+        Square square = Square.ofUnsorted(a, b, c, d);
+        return seen.add(square) ? 1 : 0;
     }
 
     /** Solve this day's puzzles */

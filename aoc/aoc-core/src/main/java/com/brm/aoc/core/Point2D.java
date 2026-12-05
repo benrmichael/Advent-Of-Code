@@ -41,6 +41,36 @@ public record Point2D(int x, int y) implements Comparable<Point2D> {
         return new Point2D(x() + x, y() + y);
     }
 
+    /**
+     * Checks if this point lies within the bounds of the given map. The
+     * {@code x} coordinate of this point is interpreted as the column,
+     * and {@code y} is the row. This means that the method returns
+     * {@code true} iff {@code map[p.y()][p.x()]} is a valid index.
+     *
+     * @param map the map to check if the point lies inside.
+     * @return {@code true} if the point lies within the map, guaranteeing
+     * that {@code map[p.y()][p.x()]} is a valid index.
+     */
+    public boolean isInside(char[][] map) {
+        return y() >= 0
+                && y() < map.length
+                && x() >= 0
+                && x() < map[y()].length;
+    }
+
+    /**
+     * Checks if the given point inside the map is valid and equal to the
+     * expected character.
+     *
+     * @param map      the map to check.
+     * @param expected the expected character.
+     * @return {@code true} if this point lies within the map, and the value
+     * at this point is the {@code expected} character.
+     */
+    public boolean isTile(char[][] map, char expected) {
+        return isInside(map) && map[y()][x()] == expected;
+    }
+
     @Override
     public int compareTo(Point2D o) {
         return Comparator.comparingInt(Point2D::x)
