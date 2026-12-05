@@ -89,6 +89,7 @@ public abstract class AdventOfCodePuzzle {
         return readInput()
                 .filter(Objects::nonNull)
                 .filter(Predicate.not(String::isEmpty))
+                .map(String::strip)
                 .reduce("", String::concat);
     }
 

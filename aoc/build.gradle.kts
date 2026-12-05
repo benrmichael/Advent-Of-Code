@@ -30,6 +30,7 @@ subprojects {
         testImplementation(libs.junit.jupiter)
         testRuntimeOnly(libs.junit.platform.launcher)
 
+        implementation(libs.fastutil)
         implementation(libs.slf4j.api)
         implementation(libs.aspectj.rt)
         implementation(libs.jakarta.annotations)

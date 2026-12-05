@@ -2,6 +2,7 @@
 assertj = "3.27.7"
 aspectj = "1.9.24"
 aspectj-weaving = "8.4"
+fastutil = "8.5.19"
 jackson = "3.2.0"
 jakarta-annotations = "3.0.0"
 jspecify = "1.0.0"
@@ -12,6 +13,7 @@ slf4j = "2.0.18"
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 aspectj-rt = { module = "org.aspectj:aspectjrt", version.ref = "aspectj" }
 aspectj-weaver = { module = "org.aspectj:aspectjweaver", version.ref = "aspectj" }
+fastutil = { group = "it.unimi.dsi", name = "fastutil", version.ref = "fastutil" }
 jackson-core = { module = "tools.jackson.core:jackson-core", version.ref = "jackson" }
 jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson" }
 jackson-yaml = { module = "tools.jackson.dataformat:jackson-dataformat-yaml", version.ref = "jackson" }
