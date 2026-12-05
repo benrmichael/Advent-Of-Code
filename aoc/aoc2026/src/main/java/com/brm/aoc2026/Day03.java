@@ -80,13 +80,15 @@ public class Day03 extends AdventOfCodePuzzle {
             for (int j = 0; j < map[i].length; j++) {
                 if (map[i][j] != TREE) continue;
 
-                Point curr = new Point(i, j);
+                Point curr = new Point(j, i);
                 for (Point tree : trees) {
-                    int dx = Math.abs(curr.x - tree.x);
-                    int dy = Math.abs(curr.y - tree.y);
+                    if (tree.x < curr.x) continue;
 
-                    Point p1 = translate(curr, dx, dy);
-                    Point p2 = translate(tree, dx, dy);
+                    int edge = Math.abs(curr.x - tree.x);
+                    int skew = Math.abs(curr.y - tree.y);
+
+                    Point p1 = translate(curr, skew, edge);
+                    Point p2 = translate(tree, skew, edge);
 
                     if (!p1.equals(tree)
                             && !p2.equals(curr)
@@ -97,14 +99,6 @@ public class Day03 extends AdventOfCodePuzzle {
                         if (!seen.contains(hash)) {
                             squares++;
                             seen.add(hash);
-
-                            System.out.printf("""
-                                    P1=%s
-                                    P2=%s
-                                    P3=%s
-                                    P4=%s
-                                    """, tree, curr, p1, p2);
-                            debug(map, Set.of(tree, curr, p1, p2));
                         }
                     }
                 }
@@ -141,34 +135,24 @@ public class Day03 extends AdventOfCodePuzzle {
      * @return {@code true} if the point is on the map and is a tree.
      */
     private static boolean isTreeOnMap(char[][] map, Point p) {
-        return p.x >= 0
-                && p.x < map.length
-                && p.y >= 0
-                && p.y < map[p.x].length
-                && map[p.x][p.y] == TREE;
+        return p.y >= 0
+                && p.y < map.length
+                && p.x >= 0
+                && p.x < map[p.y].length
+                && map[p.y][p.x] == TREE;
     }
 
+    /**
+     * Creates a unique hash for the given points.
+     *
+     * @param points the points to hash.
+     * @return unique hash of the points.
+     */
     private static String hash(Set<Point> points) {
         return points.stream()
                 .sorted(Comparator.comparingDouble(Point::getX).thenComparingDouble(Point::getY))
                 .map(p -> p.x + ":" + p.y)
                 .collect(Collectors.joining("-"));
-    }
-
-    private static void debug(char[][] map, Set<Point> corners) {
-        System.out.println("Found Square:");
-        for (int i = 0; i < map.length; i++) {
-            for (int j = 0; j < map[i].length; j++) {
-                Point p = new Point(i, j);
-                char cell = map[i][j];
-                String text = (corners.contains(p))
-                        ? "\u001B[32m" + cell + "\u001B[0m"
-                        : String.valueOf(cell);
-
-                System.out.print(text);
-            }
-            System.out.print(System.lineSeparator());
-        }
     }
 
     /** Solve this day's puzzles */
